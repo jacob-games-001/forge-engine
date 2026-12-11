@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Forge Engine — Hello Cube</title>
+<meta name="claude:search" content="The smallest Forge Engine example: a spinning orange cube on a checkered floor that jumps when you press Space.">
+<style>html, body { margin: 0; height: 100%; overflow: hidden; } canvas { display: block; width: 100vw; height: 100vh; }</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<script src="../../engine/forge.js"></script>
+<script>
+  // The smallest Forge program: a spinning cube on a floor. Press Space to make it jump.
+  const engine = new Forge.Engine(document.getElementById('view'));
+  const scene = engine.scene;
+
+  scene.spawn({ mesh: Forge.Mesh.shared.box, position: [0, -0.5, 0], scale: [8, 1, 8], color: [0.4, 0.6, 0.35], checker: 1 });
+  const cube = scene.spawn({ mesh: Forge.Mesh.shared.box, position: [0, 0.5, 0], color: [1, 0.45, 0.2] });
+
+  class SpinAndJump extends Forge.Component {
+    start() { this.vy = 0; }
+    update(dt) {
+      const e = this.entity;
+      e.rotation[1] += dt;
+      if (engine.input.wasPressed('Space') && e.position[1] <= 0.5) this.vy = 6;
+      this.vy -= 20 * dt;
+      e.position[1] = Math.max(0.5, e.position[1] + this.vy * dt);
+    }
+  }
+  cube.add(new SpinAndJump());
+
+  scene.camera.position = [0, 2, 5];
+  scene.camera.pitch = -0.3;
+  engine.start();
+</script>
+</body>
+</html>
